@@ -103,6 +103,13 @@ const LoginPage = () => {
                     )}
                   </button>
 
+                  <div className="flex items-center justify-between text-sm">
+                    <span />
+                    <Link to="/forgot-password" className="text-primary hover:underline">
+                      Forgot password?
+                    </Link>
+                  </div>
+
                   <div className="text-center mt-4">
                     <p className="text-sm">
                       Don't have an account?{" "}

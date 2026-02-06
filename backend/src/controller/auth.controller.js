@@ -2,6 +2,7 @@
 import { upsertStreamUser } from "../lib/stream.js";
 import User from "../models/user.model.js";
 import jwt from "jsonwebtoken"; 
+import crypto from "crypto";
 
 export async function signup(req, res) {
     const { email, password, fullName } = req.body;
@@ -103,6 +104,78 @@ export function logout(req, res) {
     res.clearCookie("jwt");
     res.status(200).json({ sucess: true, message:"Logged out successfully"});
 }   
+
+export async function forgotPassword(req, res) {
+    const { email } = req.body;
+
+    if (!email) {
+        return res.status(400).json({ message: "Email is required." });
+    }
+
+    try {
+        const user = await User.findOne({ email });
+        if (!user) {
+            // Do not reveal whether the email exists
+            return res.status(200).json({ success: true, message: "If that email is registered, you will receive a reset link shortly." });
+        }
+
+        const resetToken = crypto.randomBytes(32).toString("hex");
+        const resetTokenHash = crypto.createHash("sha256").update(resetToken).digest("hex");
+
+        user.resetPasswordToken = resetTokenHash;
+        user.resetPasswordExpires = Date.now() + 60 * 60 * 1000; // 1 hour
+        await user.save();
+
+        const resetUrl = `${process.env.CLIENT_URL || "http://localhost:5173"}/reset-password/${resetToken}`;
+
+        // In a real app you'd send an email here. For now, log it so devs can copy.
+        console.log("Password reset link:", resetUrl);
+
+        return res.status(200).json({
+            success: true,
+            message: "If that email is registered, you will receive a reset link shortly.",
+        });
+    } catch (error) {
+        console.error("Error during forgotPassword:", error);
+        return res.status(500).json({ message: "Internal server error" });
+    }
+}
+
+export async function resetPassword(req, res) {
+    const { token } = req.params;
+    const { password } = req.body;
+
+    if (!password) {
+        return res.status(400).json({ message: "Password is required." });
+    }
+
+    if (password.length < 8) {
+        return res.status(400).json({ message: "Password must be at least 8 characters long." });
+    }
+
+    try {
+        const resetTokenHash = crypto.createHash("sha256").update(token).digest("hex");
+
+        const user = await User.findOne({
+            resetPasswordToken: resetTokenHash,
+            resetPasswordExpires: { $gt: Date.now() },
+        });
+
+        if (!user) {
+            return res.status(400).json({ message: "Reset link is invalid or has expired." });
+        }
+
+        user.password = password;
+        user.resetPasswordToken = null;
+        user.resetPasswordExpires = null;
+        await user.save();
+
+        return res.status(200).json({ success: true, message: "Password has been reset successfully. You can now log in." });
+    } catch (error) {
+        console.error("Error during resetPassword:", error);
+        return res.status(500).json({ message: "Internal server error" });
+    }
+}
 
 export async function onboard(req,res){
     try {

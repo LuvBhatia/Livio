@@ -2,8 +2,11 @@ import React, { use, useState } from 'react'
 import { Routes } from 'react-router'
 import { Route } from 'react-router'
 import HomePage from './pages/HomePage.jsx'
+import LandingPage from './pages/LandingPage.jsx'
 import SignUpPage from './pages/SignUpPage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
+import ForgotPasswordPage from './pages/ForgotPasswordPage.jsx'
+import ResetPasswordPage from './pages/ResetPasswordPage.jsx'
 import OnboardingPage from './pages/OnboardingPage.jsx'
 import NotificationsPage from './pages/NotificationsPage.jsx'
 import ChatPage from './pages/ChatPage.jsx'
@@ -31,9 +34,24 @@ const App = () => {
   return (
     <div className="h-screen" data-theme={theme}>
       <Routes>
-        <Route path="/" element={ isAuthenticated && isOnboarded ?(<Layout showSidebar><HomePage/></Layout>) : (<Navigate to={!isAuthenticated ? "/login" : "/onboarding" }/>)} />
+        <Route
+          path="/"
+          element={
+            isAuthenticated && isOnboarded ? (
+              <Layout showSidebar>
+                <HomePage />
+              </Layout>
+            ) : !isAuthenticated ? (
+              <LandingPage />
+            ) : (
+              <Navigate to="/onboarding" />
+            )
+          }
+        />
         <Route path="/signup" element={!isAuthenticated ? <SignUpPage/> : <Navigate to={isOnboarded ? "/" : "/onboarding"} />} />
         <Route path="/login" element={!isAuthenticated ? <LoginPage/> : <Navigate to={isOnboarded ? "/" : "/onboarding"} />} />
+        <Route path="/forgot-password" element={!isAuthenticated ? <ForgotPasswordPage /> : <Navigate to={isOnboarded ? "/" : "/onboarding"} />} />
+        <Route path="/reset-password/:token" element={!isAuthenticated ? <ResetPasswordPage /> : <Navigate to={isOnboarded ? "/" : "/onboarding"} />} />
         <Route path="/onboarding" element={ isAuthenticated && !isOnboarded ? <OnboardingPage/> : <Navigate to="/"/>} />
         <Route path="/friends" element={ isAuthenticated && isOnboarded ? (<Layout showSidebar><FriendsPage/></Layout>) : (<Navigate to={!isAuthenticated ? "/login" : "/onboarding"} />)} />
         <Route path="/notifications" element={ isAuthenticated && isOnboarded ? (<Layout showSidebar><NotificationsPage/></Layout>) : (<Navigate to={!isAuthenticated ? "/login" : "/onboarding"} />)} />

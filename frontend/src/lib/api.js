@@ -29,6 +29,16 @@ export const completeOnboarding = async (userData) => {
   return response.data;
 };
 
+export const requestPasswordReset = async (email) => {
+  const response = await axiosInstance.post("/auth/forgot-password", { email });
+  return response.data;
+};
+
+export const resetPassword = async ({ token, password }) => {
+  const response = await axiosInstance.post(`/auth/reset-password/${token}`, { password });
+  return response.data;
+};
+
 export async function getUserFriends() {
   const response = await axiosInstance.get("/users/friends");
   return response.data;
