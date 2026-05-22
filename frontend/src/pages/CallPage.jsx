@@ -16,6 +16,7 @@ import {
 } from "@stream-io/video-react-sdk";
 
 import "@stream-io/video-react-sdk/dist/css/styles.css";
+import "../styles/call-overrides.css";
 import toast from "react-hot-toast";
 import PageLoader from "../components/PageLoader";
 
@@ -76,8 +77,8 @@ const CallPage = () => {
   if (isLoading || isConnecting) return <PageLoader />;
 
   return (
-    <div className="h-screen flex flex-col items-center justify-center">
-      <div className="relative">
+    <div className="livio-call-page h-screen w-full" data-theme="dark">
+      <div className="relative h-full w-full flex flex-col items-center justify-center">
         {client && call ? (
           <StreamVideo client={client}>
             <StreamCall call={call}>
@@ -86,7 +87,7 @@ const CallPage = () => {
           </StreamVideo>
         ) : (
           <div className="flex items-center justify-center h-full">
-            <p>Could not initialize call. Please refresh or try again later.</p>
+            <p className="text-base-content">Could not initialize call. Please refresh or try again later.</p>
           </div>
         )}
       </div>
@@ -103,9 +104,11 @@ const CallContent = () => {
   if (callingState === CallingState.LEFT) return navigate("/");
 
   return (
-    <StreamTheme>
-      <SpeakerLayout />
-      <CallControls />
+    <StreamTheme className="livio-call-page__stream h-full w-full">
+      <div className="livio-call-page__layout h-full w-full flex flex-col">
+        <SpeakerLayout />
+        <CallControls />
+      </div>
     </StreamTheme>
   );
 };

@@ -1,0 +1,36 @@
+/* Load after @stream-io/video-react-sdk/dist/css/styles.css */
+
+.livio-call-page .str-video {
+  color: #ffffff;
+  --str-video__text-color1: #ffffff;
+  --str-video__text-color2: #e3e4e5;
+}
+
+.livio-call-page .str-video__menu-container {
+  background-color: #19232d !important;
+  color: #ffffff !important;
+}
+
+.livio-call-page .str-video__generic-menu,
+.livio-call-page .str-video__generic-menu .str-video__generic-menu--item {
+  color: #ffffff !important;
+}
+
+.livio-call-page .str-video__generic-menu .str-video__generic-menu--item button {
+  color: #ffffff !important;
+  background-color: #323b44 !important;
+}
+
+.livio-call-page .str-video__generic-menu .str-video__generic-menu--item button:hover {
+  color: #ffffff !important;
+  background-color: #4c535b !important;
+}
+
+.livio-call-page .str-video__generic-menu .str-video__generic-menu--item button span {
+  color: #ffffff !important;
+}
+
+.livio-call-page .str-video__call-controls__button,
+.livio-call-page .str-video__menu-toggle-button {
+  color: #ffffff !important;
+}

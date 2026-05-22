@@ -1,5 +1,6 @@
 
 import { upsertStreamUser } from "../lib/stream.js";
+import { getRandomAvatarUrl } from "../lib/avatarUrl.js";
 import User from "../models/user.model.js";
 import jwt from "jsonwebtoken"; 
 import crypto from "crypto";
@@ -24,14 +25,13 @@ export async function signup(req, res) {
         if (existingUser) {
             return res.status(400).json({ message: "Email is already registered." });
         };
-        const idx=Math.floor(Math.random()*100)+1; // 1-100 included
-        const randomAvatar=`https://avatar.iran.liara.run/public/${idx}.png`;
+        const randomAvatar = getRandomAvatarUrl(fullName);
 
         const newUser = await User.create({
             email,
             password,
             fullName,
-            profilePic:randomAvatar
+            profilePic: randomAvatar,
         });
 
         try{

@@ -3,8 +3,15 @@ import useAuthUser from "../hooks/useAuthUser";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import { completeOnboarding } from "../lib/api.js";
-import { LoaderIcon, MapPinIcon, ShipWheelIcon, ShuffleIcon } from "lucide-react";
+import {
+  CameraIcon,
+  LoaderIcon,
+  MapPinIcon,
+  ShipWheelIcon,
+  ShuffleIcon,
+} from "lucide-react";
 import { LANGUAGES } from "../constants/index.js";
+import { getRandomAvatarUrl, resolveAvatarUrl } from "../lib/avatarUrl.js";
 
 const OnboardingPage = () => {
   const { authUser } = useAuthUser();
@@ -38,8 +45,7 @@ const OnboardingPage = () => {
   };
 
   const handleRandomAvatar = () => {
-    const idx = Math.floor(Math.random() * 100) + 1; // 1-100 included
-    const randomAvatar = `https://avatar.iran.liara.run/public/${idx}.png`;
+    const randomAvatar = getRandomAvatarUrl(formState.fullName || authUser?.fullName);
 
     setFormState({ ...formState, profilePic: randomAvatar });
     toast.success("Random profile picture generated!");
@@ -56,11 +62,12 @@ const OnboardingPage = () => {
             <div className="flex flex-col items-center justify-center space-y-4">
               {/* IMAGE PREVIEW */}
               <div className="size-32 rounded-full bg-base-300 overflow-hidden">
-                {formState.profilePic ? (
+                {formState.profilePic || formState.fullName ? (
                   <img
-                    src={formState.profilePic}
+                    src={resolveAvatarUrl(formState.profilePic, formState.fullName)}
                     alt="Profile Preview"
                     className="w-full h-full object-cover"
+                    referrerPolicy="no-referrer"
                   />
                 ) : (
                   <div className="flex items-center justify-center h-full">

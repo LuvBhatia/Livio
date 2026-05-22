@@ -1,4 +1,3 @@
-import React, { use, useState } from 'react'
 import { Routes } from 'react-router'
 import { Route } from 'react-router'
 import HomePage from './pages/HomePage.jsx'
@@ -10,6 +9,7 @@ import ResetPasswordPage from './pages/ResetPasswordPage.jsx'
 import OnboardingPage from './pages/OnboardingPage.jsx'
 import NotificationsPage from './pages/NotificationsPage.jsx'
 import ChatPage from './pages/ChatPage.jsx'
+import ChatsPage from './pages/ChatsPage.jsx'
 import CallPage from './pages/CallPage.jsx'
 import FriendsPage from './pages/FriendsPage.jsx'
 import {Toaster} from 'react-hot-toast'
@@ -54,6 +54,7 @@ const App = () => {
         <Route path="/reset-password/:token" element={!isAuthenticated ? <ResetPasswordPage /> : <Navigate to={isOnboarded ? "/" : "/onboarding"} />} />
         <Route path="/onboarding" element={ isAuthenticated && !isOnboarded ? <OnboardingPage/> : <Navigate to="/"/>} />
         <Route path="/friends" element={ isAuthenticated && isOnboarded ? (<Layout showSidebar><FriendsPage/></Layout>) : (<Navigate to={!isAuthenticated ? "/login" : "/onboarding"} />)} />
+        <Route path="/chats" element={ isAuthenticated && isOnboarded ? (<Layout showSidebar><ChatsPage/></Layout>) : (<Navigate to={!isAuthenticated ? "/login" : "/onboarding"} />)} />
         <Route path="/notifications" element={ isAuthenticated && isOnboarded ? (<Layout showSidebar><NotificationsPage/></Layout>) : (<Navigate to={!isAuthenticated ? "/login" : "/onboarding"} />)} />
         <Route path="/chat/:id" element={ isAuthenticated && isOnboarded ? (<Layout hoverSidebar><ChatPage/></Layout>) : (<Navigate to={!isAuthenticated ? "/login" : "/onboarding"} />)} />
         <Route

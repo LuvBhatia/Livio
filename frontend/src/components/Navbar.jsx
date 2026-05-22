@@ -1,13 +1,27 @@
 import { Link, useLocation } from "react-router";
 import useAuthUser from "../hooks/useAuthUser";
-import { BellIcon, LogOutIcon, ShipWheelIcon } from "lucide-react";
+import { BellIcon, LogOutIcon, MessageSquareIcon, ShipWheelIcon } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
 import ThemeSelector from "./ThemeSelector";
 import useLogout from "../hooks/useLogout";
+import Avatar from "./Avatar";
+import { getFriendRequests } from "../lib/api";
+import useUnreadChatsCount from "../hooks/useUnreadChatsCount";
 
 const Navbar = () => {
   const { authUser } = useAuthUser();
   const location = useLocation();
   const isChatPage = location.pathname?.startsWith("/chat");
+  const unreadChats = useUnreadChatsCount();
+
+  const { data: friendRequests } = useQuery({
+    queryKey: ["friendRequests"],
+    queryFn: getFriendRequests,
+    enabled: !!authUser,
+    refetchInterval: 5000,
+    refetchIntervalInBackground: true,
+  });
+  const incomingCount = friendRequests?.incomingReqs?.length || 0;
 
   // const queryClient = useQueryClient();
   // const { mutate: logoutMutation } = useMutation({
@@ -33,10 +47,25 @@ const Navbar = () => {
             </div>
           )}
 
-          <div className="flex items-center gap-3 sm:gap-4 ml-auto">
+          <div className="flex items-center gap-1 sm:gap-2 ml-auto">
+            <Link to={"/chats"}>
+              <button className="btn btn-ghost btn-circle relative">
+                <MessageSquareIcon className="h-6 w-6 text-base-content opacity-70" />
+                {unreadChats > 0 && (
+                  <span className="absolute -top-1 -right-1 badge badge-primary badge-sm">
+                    {unreadChats}
+                  </span>
+                )}
+              </button>
+            </Link>
             <Link to={"/notifications"}>
-              <button className="btn btn-ghost btn-circle">
+              <button className="btn btn-ghost btn-circle relative">
                 <BellIcon className="h-6 w-6 text-base-content opacity-70" />
+                {incomingCount > 0 && (
+                  <span className="absolute -top-1 -right-1 badge badge-primary badge-sm">
+                    {incomingCount}
+                  </span>
+                )}
               </button>
             </Link>
           </div>
@@ -44,11 +73,7 @@ const Navbar = () => {
           {/* TODO */}
           <ThemeSelector />
 
-          <div className="avatar">
-            <div className="w-9 rounded-full">
-              <img src={authUser?.profilePic} alt="User Avatar" rel="noreferrer" />
-            </div>
-          </div>
+          <Avatar src={authUser?.profilePic} name={authUser?.fullName} size={36} />
 
           {/* Logout button */}
           <button className="btn btn-ghost btn-circle" onClick={logoutMutation}>
