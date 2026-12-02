@@ -5,6 +5,14 @@ import User from "../models/user.model.js";
 import jwt from "jsonwebtoken"; 
 import crypto from "crypto";
 
+const isProd = process.env.NODE_ENV === "production";
+const cookieOptions = {
+    maxAge: 7 * 24 * 60 * 60 * 1000,
+    httpOnly: true,
+    sameSite: isProd ? "none" : "strict",
+    secure: isProd,
+};
+
 export async function signup(req, res) {
     const { email, password, fullName } = req.body;
 
@@ -48,12 +56,7 @@ export async function signup(req, res) {
         }
 
         const token =jwt.sign({userId:newUser._id},process.env.JWT_SECRET,{expiresIn:'7d'})
-        res.cookie("jwt",token,{
-            maxAge:7*24*60*60*1000,
-            httpOnly:true,
-            sameSite:"strict",
-            secure:process.env.NODE_ENV==="production"
-        });
+        res.cookie("jwt",token,cookieOptions);
         res.status(201).json({sucess:true, user:newUser})
        
         
@@ -84,12 +87,7 @@ export async function login(req, res) {
         };
 
         const token =jwt.sign({userId: user._id},process.env.JWT_SECRET,{expiresIn:'7d'})
-        res.cookie("jwt",token,{
-            maxAge:7*24*60*60*1000,
-            httpOnly:true,
-            sameSite:"strict",
-            secure:process.env.NODE_ENV==="production"
-        });
+        res.cookie("jwt",token,cookieOptions);
         res.status(201).json({sucess:true, user})
 
 
@@ -101,7 +99,7 @@ export async function login(req, res) {
 }
 
 export function logout(req, res) {
-    res.clearCookie("jwt");
+    res.clearCookie("jwt", cookieOptions);
     res.status(200).json({ sucess: true, message:"Logged out successfully"});
 }   
 
