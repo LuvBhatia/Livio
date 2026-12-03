@@ -45,7 +45,9 @@ const OnboardingPage = () => {
   };
 
   const handleRandomAvatar = () => {
-    const randomAvatar = getRandomAvatarUrl(formState.fullName || authUser?.fullName);
+    // Generate a truly random avatar by using a unique seed each time
+    const randomSeed = `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+    const randomAvatar = getRandomAvatarUrl(randomSeed);
 
     setFormState({ ...formState, profilePic: randomAvatar });
     toast.success("Random profile picture generated!");
