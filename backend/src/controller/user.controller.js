@@ -1,21 +1,94 @@
 import User from "../models/user.model.js";
 import FriendRequest from "../models/FriendRequest.js";
-import e from "express";
 
 export async function getRecommendedUsers(req, res) {
     try {
         const currentUserId = req.user.id;
-        const currUser=req.user;
+        const currUser = req.user;
 
+        // Get all onboarded users who aren't friends or the current user
+        const allUsers = await User.find({
+            $and: [
+                { _id: { $ne: currentUserId } },
+                { _id: { $nin: currUser.friends } },
+                { isOnboarded: true }
+            ]
+        }).select("fullName profilePic bio nativeLanguage learningLanguage location");
 
-        const recommendedUsers= await User.find({
-            $and:[
-                {_id:{$ne:currentUserId}},
-                {_id:{$nin:currUser.friends}},
-                {isOnboarded:true}
-            ]   
-        })
-        res.status(200).json(recommendedUsers);
+        // Calculate match scores for each user
+        const usersWithScores = allUsers.map(user => {
+            let score = 0;
+            let matchReasons = [];
+
+            // Language matching (most important)
+            // User's learning language matches other's native language
+            if (currUser.learningLanguage && user.nativeLanguage && 
+                currUser.learningLanguage.toLowerCase() === user.nativeLanguage.toLowerCase()) {
+                score += 50;
+                matchReasons.push("Language partner");
+            }
+            // User's native language matches other's learning language
+            if (currUser.nativeLanguage && user.learningLanguage && 
+                currUser.nativeLanguage.toLowerCase() === user.learningLanguage.toLowerCase()) {
+                score += 50;
+                matchReasons.push("Can help you learn");
+            }
+            // Same learning language
+            if (currUser.learningLanguage && user.learningLanguage && 
+                currUser.learningLanguage.toLowerCase() === user.learningLanguage.toLowerCase()) {
+                score += 20;
+                matchReasons.push("Same learning goal");
+            }
+            // Same native language
+            if (currUser.nativeLanguage && user.nativeLanguage && 
+                currUser.nativeLanguage.toLowerCase() === user.nativeLanguage.toLowerCase()) {
+                score += 10;
+                matchReasons.push("Same native language");
+            }
+
+            // Location matching (if available)
+            if (currUser.location && user.location) {
+                const currLocation = currUser.location.toLowerCase();
+                const userLocation = user.location.toLowerCase();
+                
+                // Exact match
+                if (currLocation === userLocation) {
+                    score += 15;
+                    matchReasons.push("Same location");
+                }
+                // Partial match (city or country)
+                else if (currLocation.includes(userLocation) || userLocation.includes(currLocation)) {
+                    score += 8;
+                    matchReasons.push("Nearby");
+                }
+            }
+
+            // Bio similarity (basic keyword matching)
+            if (currUser.bio && user.bio) {
+                const currBioWords = currUser.bio.toLowerCase().split(/\s+/);
+                const userBioWords = user.bio.toLowerCase().split(/\s+/);
+                const commonWords = currBioWords.filter(word => 
+                    word.length > 3 && userBioWords.includes(word)
+                );
+                if (commonWords.length > 0) {
+                    score += Math.min(commonWords.length * 2, 10);
+                    matchReasons.push("Similar interests");
+                }
+            }
+
+            return {
+                ...user.toObject(),
+                matchScore: score,
+                matchReasons: matchReasons
+            };
+        });
+
+        // Sort by match score (highest first) and limit to top 20
+        const sortedUsers = usersWithScores
+            .sort((a, b) => b.matchScore - a.matchScore)
+            .slice(0, 20);
+
+        res.status(200).json(sortedUsers);
     } catch (error) {
         console.error("Error fetching recommended users:", error);
         res.status(500).json({ message: "Internal server error" });

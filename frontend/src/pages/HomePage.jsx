@@ -134,6 +134,30 @@ const HomePage = () => {
                         </span>
                       </div>
 
+                      {/* Match score and reasons */}
+                      {user.matchScore > 0 && (
+                        <div className="space-y-2">
+                          <div className="flex items-center gap-2">
+                            <div className="flex-1 bg-base-300 rounded-full h-2">
+                              <div
+                                className="bg-primary h-2 rounded-full transition-all"
+                                style={{ width: `${Math.min(user.matchScore, 100)}%` }}
+                              />
+                            </div>
+                            <span className="text-xs font-semibold">{user.matchScore}%</span>
+                          </div>
+                          {user.matchReasons && user.matchReasons.length > 0 && (
+                            <div className="flex flex-wrap gap-1">
+                              {user.matchReasons.slice(0, 3).map((reason, idx) => (
+                                <span key={idx} className="badge badge-sm badge-accent">
+                                  {reason}
+                                </span>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      )}
+
                       {user.bio && <p className="text-sm opacity-70">{user.bio}</p>}
 
                       {/* Action button */}
